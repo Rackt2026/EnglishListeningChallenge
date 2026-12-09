@@ -33,6 +33,17 @@
 .voice-help p{margin:7px 0 2px}
 .speed-note{color:var(--muted);font-size:11px;margin:5px 0}
 @media(max-width:600px){.setting-line{align-items:stretch}.setting-line select{min-width:0}.choice-ja{font-size:12px}}
+.choice-grid{gap:14px}
+.choice{padding:16px;gap:13px}
+.choice .letter{width:36px;height:36px;font-size:18px}
+.choice .choice-text{color:#142f49;font-size:clamp(20px,2.45vw,27px);font-weight:600;line-height:1.42;white-space:pre-line}
+.choice-ja{font-size:15px}
+.feedback .transcript,.review-script{font-size:clamp(18px,1.9vw,22px)}
+.review-option{font-size:16px;line-height:1.55;overflow-wrap:anywhere}
+.speech-style-row{display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:13px}
+.speech-style-row label{color:#e5f5ff;font-size:13px;font-weight:800}
+.speech-style-row select{flex:0 1 auto;width:auto;min-height:38px}
+@media(max-width:700px){.choice-grid{grid-template-columns:minmax(0,1fr)}.choice{padding:13px;gap:11px}.choice .choice-text{font-size:clamp(20px,4.2vw,24px)}.choice .letter{width:32px;height:32px;font-size:16px}.choice-ja{font-size:14px}}
 </style>
 </head>
 <body>
@@ -50,6 +61,9 @@
       <details class="voice-help" id="voice-help"><summary>男性音声がない場合の設定・注意点</summary><p>男性音声が端末にない場合は、女性音声の音程を下げた「男性風の代替音声」で再生します。実際の男性の声と同じにはなりません。音程変更に対応しない端末もあります。</p><p>Mac：システム設定 → アクセシビリティ → 読み上げコンテンツ（または「読み上げと音声」）→ システムの声 → 声の管理から「英語（アメリカ）」の男性音声を追加してください。</p><p>Windows：設定 → 時刻と言語 → 音声認識／音声 → 音声の追加で英語（米国）の声を追加してください。端末により画面名は異なります。</p></details>
       <div class="control-title"><label for="speed">⑥ 話す速さ</label></div>
       <select id="speed" class="field" aria-label="話す速さを5段階から選択"><option value="0.45">かなりゆっくり（0.45倍）</option><option value="0.80">ゆっくり（0.80倍）</option><option value="1.00" selected>普通（1.00倍）</option><option value="1.15">少し速め（1.15倍）</option><option value="1.35">かなり速め（1.35倍）</option></select><p class="speed-note">話す速さは学年に関係なく自由に変更できます。</p>
+      <div class="control-title"><label for="speech-style">⑦ 読み上げ方</label></div>
+      <select id="speech-style" class="field" aria-describedby="speech-style-note"><option value="clear" selected>聞き取りやすい</option><option value="natural">自然な読み上げ</option></select>
+      <p class="speed-note" id="speech-style-note">「聞き取りやすい」は少しゆっくり、長い英文は文の切れ目で短く間を取ります。「自然な読み上げ」は設定した速さで、間を足さずに読みます。⑤の「試聴」で比べられます。</p>
       <button id="start-btn" type="button" class="primary block" style="margin-top:22px">🎧 リスニングをスタート！</button><p class="start-note">音声再生は「▶ 音声を聞く」を押すと始まります。</p><hr class="hr"><div class="small-info">💡 テストモードでは、初心者向けは2回まで、上級レベルは1回のみ再生できます。聞き取れない場合は「スキップ」も可能です。</div>
     </section>
   </div>
@@ -58,7 +72,7 @@
   <div class="quiz-nav"><div class="quiz-title" id="quiz-level-name">LISTENING<small></small></div><div class="progress-label" id="progress-count">1 / 10</div></div><div class="progress-track" role="progressbar" aria-label="出題進捗" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-track"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
   <div class="surface question-sheet">
     <span class="q-number" id="question-badge">QUESTION 01</span><h2 class="q-question" id="question-text">音声を聞いてください</h2>
-    <div class="audio-box" id="audio-box"><div class="audio-title">FIRST, LISTEN TO THE AUDIO</div><div class="audio-icon" aria-hidden="true">🎧</div><div id="sound-bars" class="sound-bars" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></div><button id="play-btn" type="button" class="audio-play">▶ 音声を聞く</button><div class="play-count" id="play-count">再生 0回</div><p class="audio-hint" id="audio-status" role="status">英文はまだ表示されません。まずは耳で聞こう！</p></div>
+    <div class="audio-box" id="audio-box"><div class="audio-title">FIRST, LISTEN TO THE AUDIO</div><div class="audio-icon" aria-hidden="true">🎧</div><div id="sound-bars" class="sound-bars" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></div><button id="play-btn" type="button" class="audio-play">▶ 音声を聞く</button><div class="play-count" id="play-count">再生 0回</div><p class="audio-hint" id="audio-status" role="status">英文はまだ表示されません。まずは耳で聞こう！</p><div id="quiz-speech-row" class="speech-style-row" hidden><label for="quiz-speech-style">読み上げ方</label><select id="quiz-speech-style" class="field"><option value="clear" selected>聞き取りやすい</option><option value="natural">自然な読み上げ</option></select></div></div>
     <div id="initial-hint" class="ready-hint">🔊 音声を最後まで聞くと、4つの選択肢が表示されます。</div>
     <div class="choices-area" id="choices-area" hidden><div class="choose-label">LISTEN & CHOOSE ｜ 聞こえた英文と一字一句同じものを選ぼう</div><div id="choices" class="choice-grid"></div><div class="action-bottom"><button type="button" id="skip-btn" class="secondary">この問題をスキップ</button><span id="answer-note" style="font-size:12px;color:#718296">A・B・C・D のキーでも回答できます</span></div></div>
     <div id="feedback" class="feedback" hidden></div>
@@ -254,8 +268,8 @@ const $=id=>document.getElementById(id);
 const ALL_LETTERS=['A','B','C','D'];
 const STORE_KEY='manabi_listening_v1';
 const AUDIO_FILES={};// 収録音声を利用する場合は {"5-1":"audio/l5_001.mp3"} のように登録。未登録は英語音声合成。
-const state={level:0,count:10,range:'all',mode:'practice',rate:1.00,voiceGender:'female',set:[],idx:0,answers:[],currentOptions:[],correctIndex:-1,playCount:0,played:false,finished:false,speaking:false,sessionStart:0,audioToken:0,reviewDone:new Set(),selectedVoice:null};
-let voiceList=[], voiceCatalog={female:null,male:null}, nativeVoice={female:false,male:false}, activeAudio=null, toastTimer=0;
+const state={level:0,count:10,range:'all',mode:'practice',rate:1.00,speechStyle:'clear',voiceGender:'female',set:[],idx:0,answers:[],currentOptions:[],correctIndex:-1,playCount:0,played:false,finished:false,speaking:false,sessionStart:0,audioToken:0,reviewDone:new Set(),selectedVoice:null};
+let voiceList=[], voiceCatalog={female:null,male:null}, nativeVoice={female:false,male:false}, activeAudio=null, activeUtterance=null, speechTimer=0, toastTimer=0;
 // 音声合成APIは性別を返さないため、実在する米国英語音声の名称のみで分類する。
 // 国や性別が不明な音声・キャラクター音声は選択肢に出さない。
 const US_VOICE=/^en[-_]US$/i;
@@ -316,13 +330,64 @@ function getPitchFor(label){
  const key=/^M$/i.test(label||'')?'male':/^W$/i.test(label||'')?'female':state.voiceGender;
  return nativeVoice[key]?1:(key==='male'?0.68:1.18);
 }
-function stopAudio(){state.audioToken++;if(activeAudio){activeAudio.pause();activeAudio.src='';activeAudio=null}if('speechSynthesis' in window){speechSynthesis.cancel()}state.speaking=false;const bars=$('sound-bars');if(bars)bars.classList.remove('playing')}
+function stopAudio(){state.audioToken++;clearTimeout(speechTimer);speechTimer=0;activeUtterance=null;if(activeAudio){activeAudio.pause();activeAudio.src='';activeAudio=null}if('speechSynthesis' in window){speechSynthesis.cancel()}state.speaking=false;const bars=$('sound-bars');if(bars)bars.classList.remove('playing')}
 function audioDone(token,ok){if(token!==state.audioToken)return;state.speaking=false;$('sound-bars').classList.remove('playing');state.played ||= ok;$('play-btn').textContent=state.played?'↻ もう一度聞く':'▶ 音声を聞く';updatePlayAvailability();if(!state.finished){$('audio-status').textContent=ok?'聞き終わりました。英文をよく比べて答えましょう。':'音声が再生できませんでした。音声設定を確認してください。';if(ok)revealChoices();else $('show-choices-btn').hidden=false}}
-function speakText(text,token,rate,done,voiceOverride){if(!('speechSynthesis' in window)){done(false);return}const turns=text.split('\n').map(x=>x.trim()).filter(Boolean).map(line=>{const m=/^([A-Za-z ]+):\s*(.*)$/.exec(line);return m?{label:m[1],text:m[2]}:{label:null,text:line}});if(!turns.length){done(false);return}let part=0;function speakNext(){if(token!==state.audioToken)return;if(part>=turns.length){done(true);return}const t=turns[part++];const utter=new SpeechSynthesisUtterance(t.text);const v=voiceOverride||getVoiceFor(t.label);utter.lang='en-US';if(v)utter.voice=v;utter.rate=rate;utter.pitch=getPitchFor(t.label);utter.volume=1;utter.onend=()=>speakNext();utter.onerror=e=>{if(token===state.audioToken)done(false)};try{speechSynthesis.speak(utter)}catch(e){done(false)}}speakNext()}
-function updatePlayAvailability(){const max=state.mode==='practice'?Infinity:(state.level<=3?2:1);$('play-btn').disabled=state.speaking||state.playCount>=max||state.finished;$('play-count').textContent=state.mode==='practice'?`再生 ${state.playCount}回 ／ 練習モードは何度でもOK`:`再生 ${state.playCount} / ${max}回（テストモード）`}
+// Keep the same words; pause at punctuation or a clear clause boundary, not between individual words.
+function clearPhrases(text) {
+ const tokens=text.trim().split(/\s+/);
+ if(tokens.length<8)return [text];
+ const parts=[];
+ let first=0;
+ for(let i=1;i<tokens.length&&parts.length<3;i++){
+   if(i-first<4||tokens.length-i<4)continue;
+   const punct=/[,;:!?]$/.test(tokens[i-1]);
+   const sentence=/\.$/.test(tokens[i-1])&&!/\b(?:Mr|Mrs|Ms|Dr|St|etc)\.$/i.test(tokens[i-1])&&!/(?:\b[A-Za-z]\.){1,}$/.test(tokens[i-1]);
+   const clause=i-first>=7&&/^(?:but|because|although|so|while|and)$/i.test(tokens[i])&&/^(?:i|you|he|she|we|they|it|there)$/i.test(tokens[i+1]||'');
+   if(punct||sentence||clause){parts.push(tokens.slice(first,i).join(' '));first=i}
+ }
+ parts.push(tokens.slice(first).join(' '));
+ return first?parts:[text];
+}
+function speakText(text,token,rate,done,voiceOverride){
+ if(!('speechSynthesis' in window)){done(false);return}
+ const clear=state.speechStyle==='clear';
+ const turns=text.split('\n').map(x=>x.trim()).filter(Boolean).map(line=>{
+   const m=/^([A-Za-z ]+):\s*(.*)$/.exec(line);
+   return m?{label:m[1],text:m[2]}:{label:null,text:line};
+ }).filter(t=>t.text);
+ const queue=turns.flatMap(t=>{
+   const chunks=clear?clearPhrases(t.text):[t.text];
+   return chunks.map((chunk,i)=>({label:t.label,text:chunk,pause:i===chunks.length-1?160:120}));
+ });
+ if(!queue.length){done(false);return}
+ let part=0, finished=false;
+ function finish(ok){
+   if(finished||token!==state.audioToken)return;
+   finished=true;activeUtterance=null;done(ok);
+ }
+ function speakNext(){
+   if(finished||token!==state.audioToken)return;
+   if(part>=queue.length){finish(true);return}
+   const t=queue[part++], utter=new SpeechSynthesisUtterance(t.text);
+   const v=voiceOverride||getVoiceFor(t.label);
+   utter.lang='en-US';if(v)utter.voice=v;
+   utter.rate=clear?Math.min(rate,Math.max(0.45,rate*0.90)):rate;
+   utter.pitch=getPitchFor(t.label);utter.volume=1;
+   activeUtterance=utter;
+   utter.onend=()=>{
+     if(finished||token!==state.audioToken||activeUtterance!==utter)return;
+     if(clear&&part<queue.length)speechTimer=setTimeout(speakNext,t.pause);
+     else speakNext();
+   };
+   utter.onerror=()=>{if(activeUtterance===utter)finish(false)};
+   try{speechSynthesis.speak(utter)}catch(e){finish(false)}
+ }
+ speakNext();
+}
+function updatePlayAvailability(){$('quiz-speech-style').disabled=state.speaking||state.finished;const max=state.mode==='practice'?Infinity:(state.level<=3?2:1);$('play-btn').disabled=state.speaking||state.playCount>=max||state.finished;$('play-count').textContent=state.mode==='practice'?`再生 ${state.playCount}回 ／ 練習モードは何度でもOK`:`再生 ${state.playCount} / ${max}回（テストモード）`}
 function beginPlay(){if(state.finished||state.speaking)return;const max=state.mode==='practice'?Infinity:(state.level<=3?2:1);if(state.playCount>=max)return;const question=state.set[state.idx];stopAudio();const token=state.audioToken;state.speaking=true;state.playCount++;$('sound-bars').classList.add('playing');$('show-choices-btn').hidden=false;$('show-choices-btn').textContent='音声を聞き終わったら選択肢を表示';$('audio-status').textContent='英語音声を再生中… 耳をすませて聞いてください。';$('play-btn').textContent='🔊 再生中…';updatePlayAvailability();const uri=AUDIO_FILES[`${state.level+1}-${question.id}`];if(uri){const sound=new Audio(uri);activeAudio=sound;sound.playbackRate=state.rate;sound.onended=()=>audioDone(token,true);sound.onerror=()=>{if(token===state.audioToken){activeAudio=null;speakText(question.script,token,state.rate,ok=>audioDone(token,ok))}};sound.play().catch(()=>{if(token===state.audioToken){activeAudio=null;speakText(question.script,token,state.rate,ok=>audioDone(token,ok))}})}else{speakText(question.script,token,state.rate,ok=>audioDone(token,ok))}}
 function revealChoices(){if(state.finished)return;$('choices-area').hidden=false;$('initial-hint').hidden=true;$('show-choices-btn').hidden=true}
-function recordAnswer(choice){if(state.finished)return;state.finished=true;stopAudio();const item=state.set[state.idx];state.answers.push({id:item.id,level:state.level,choice,answer:item.answer,answerJP:item.answerJP,choices:state.currentOptions.slice(),translations:item.translations,isCorrect:choice===item.answer,script:item.script,note:item.note,question:item.question,plays:state.playCount});const options=[...document.querySelectorAll('.choice')];options.forEach((btn,i)=>{btn.disabled=true;const answer=state.currentOptions[i];if(state.mode==='practice'){if(answer===item.answer)btn.classList.add('correct');else if(choice===answer)btn.classList.add('wrong');else btn.classList.add('dim')}else if(choice===answer){btn.classList.add('picked')}else{btn.classList.add('dim')}});$('skip-btn').disabled=true;$('next-btn').hidden=false;$('next-btn').textContent=state.idx===state.set.length-1?'結果を見る →':'次の問題へ →';$('audio-status').textContent='解答を記録しました。';if(state.mode==='practice'){showChoiceTranslations(item);showFeedback(item,choice)}else{const f=$('feedback');f.hidden=false;f.className='feedback neutral';f.innerHTML='<b>✓ 回答を記録しました。</b><p class="note">正解と英文は最後の結果画面で確認できます。</p>'}const next=$('next-btn');next.focus({preventScroll:true})}
+function recordAnswer(choice){if(state.finished)return;state.finished=true;stopAudio();updatePlayAvailability();const item=state.set[state.idx];state.answers.push({id:item.id,level:state.level,choice,answer:item.answer,answerJP:item.answerJP,choices:state.currentOptions.slice(),translations:item.translations,isCorrect:choice===item.answer,script:item.script,note:item.note,question:item.question,plays:state.playCount});const options=[...document.querySelectorAll('.choice')];options.forEach((btn,i)=>{btn.disabled=true;const answer=state.currentOptions[i];if(state.mode==='practice'){if(answer===item.answer)btn.classList.add('correct');else if(choice===answer)btn.classList.add('wrong');else btn.classList.add('dim')}else if(choice===answer){btn.classList.add('picked')}else{btn.classList.add('dim')}});$('skip-btn').disabled=true;$('next-btn').hidden=false;$('next-btn').textContent=state.idx===state.set.length-1?'結果を見る →':'次の問題へ →';$('audio-status').textContent='解答を記録しました。';if(state.mode==='practice'){showChoiceTranslations(item);showFeedback(item,choice)}else{const f=$('feedback');f.hidden=false;f.className='feedback neutral';f.innerHTML='<b>✓ 回答を記録しました。</b><p class="note">正解と英文は最後の結果画面で確認できます。</p>'}const next=$('next-btn');next.focus({preventScroll:true})}
 function showChoiceTranslations(item){
  document.querySelectorAll('.choice').forEach((button,i)=>{
   const ja=button.querySelector('.choice-ja');
@@ -331,7 +396,7 @@ function showChoiceTranslations(item){
  });
 }
 function showFeedback(item,choice){const good=choice===item.answer;const box=$('feedback');box.hidden=false;box.className='feedback'+(good?'':' bad');const status=choice===null?'スキップしました':good?'🎉 正解です！':'おしい！ 正解を確認しよう';box.innerHTML=`<b>${status}</b><div class="answer-label">正解の英文（読み上げた英文と完全一致）</div><div class="transcript">${escapeHtml(item.answer)}</div><div class="translation-head">正解の日本語訳</div><div class="answer-translation">${escapeHtml(item.answerJP)}</div><div class="note">💡 ${escapeHtml(item.note)}</div>`}
-function renderQuestion(){stopAudio();const item=state.set[state.idx];state.playCount=0;state.played=false;state.finished=false;const opts=shuffle(item.choices);state.currentOptions=opts;state.correctIndex=opts.indexOf(item.answer);$('quiz-level-name').innerHTML=`<strong>${LEVELS[state.level].name}</strong>${state.mode==='exam'?'テストモード':'練習モード'} · 全${state.set.length}問`;$('progress-count').textContent=`${state.idx+1} / ${state.set.length}`;const pct=state.idx/state.set.length*100;$('progress-fill').style.width=pct+'%';$('progress-track').setAttribute('aria-valuenow',String(Math.round(pct)));$('question-badge').textContent=`QUESTION ${String(state.idx+1).padStart(2,'0')}　/　問題番号 ${String(item.id).padStart(2,'0')}`;$('question-text').textContent=item.question;$('choices').innerHTML=opts.map((t,i)=>`<button type="button" class="choice" data-choice="${i}"><span class="letter">${ALL_LETTERS[i]}</span><span class="choice-body"><span class="choice-text" lang="en">${escapeHtml(t)}</span><span class="choice-ja" lang="ja" hidden></span></span></button>`).join('');document.querySelectorAll('[data-choice]').forEach(b=>b.addEventListener('click',()=>recordAnswer(opts[Number(b.dataset.choice)])));$('feedback').hidden=true;$('choices-area').hidden=true;$('initial-hint').hidden=false;$('next-btn').hidden=true;$('show-choices-btn').hidden=true;$('skip-btn').disabled=false;$('audio-status').textContent='英文はまだ表示されません。まずは耳で聞こう！';$('play-btn').textContent='▶ 音声を聞く';updatePlayAvailability()}
+function renderQuestion(){stopAudio();const item=state.set[state.idx];state.playCount=0;state.played=false;state.finished=false;const opts=shuffle(item.choices);state.currentOptions=opts;state.correctIndex=opts.indexOf(item.answer);$('quiz-speech-row').hidden=state.mode!=='practice';$('quiz-speech-style').value=state.speechStyle;$('quiz-level-name').innerHTML=`<strong>${LEVELS[state.level].name}</strong>${state.mode==='exam'?'テストモード':'練習モード'} · 全${state.set.length}問`;$('progress-count').textContent=`${state.idx+1} / ${state.set.length}`;const pct=state.idx/state.set.length*100;$('progress-fill').style.width=pct+'%';$('progress-track').setAttribute('aria-valuenow',String(Math.round(pct)));$('question-badge').textContent=`QUESTION ${String(state.idx+1).padStart(2,'0')}　/　問題番号 ${String(item.id).padStart(2,'0')}`;$('question-text').textContent=item.question;$('choices').innerHTML=opts.map((t,i)=>`<button type="button" class="choice" data-choice="${i}"><span class="letter">${ALL_LETTERS[i]}</span><span class="choice-body"><span class="choice-text" lang="en">${escapeHtml(t)}</span><span class="choice-ja" lang="ja" hidden></span></span></button>`).join('');document.querySelectorAll('[data-choice]').forEach(b=>b.addEventListener('click',()=>recordAnswer(opts[Number(b.dataset.choice)])));$('feedback').hidden=true;$('choices-area').hidden=true;$('initial-hint').hidden=false;$('next-btn').hidden=true;$('show-choices-btn').hidden=true;$('skip-btn').disabled=false;$('audio-status').textContent='英文はまだ表示されません。まずは耳で聞こう！';$('play-btn').textContent='▶ 音声を聞く';updatePlayAvailability()}
 function start(){if(!state.selectedVoice){tell('アメリカ英語の音声が見つかりません。端末に英語（米国）の音声を追加してください。');return}state.set=shuffle(state.range==='all'?QUESTIONS[state.level]:QUESTIONS[state.level].slice(Number(state.range)*10,Number(state.range)*10+10)).slice(0,state.range==='all'?state.count:10);state.idx=0;state.answers=[];state.sessionStart=Date.now();state.reviewDone=new Set();section('quiz-screen');renderQuestion()}
 function onNext(){if(!state.finished)return;if(state.idx<state.set.length-1){state.idx++;renderQuestion();window.scrollTo({top:0,behavior:'instant'})}else{renderResult()}}
 function fmtTime(sec){return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')}
@@ -341,7 +406,14 @@ function playReview(i){const item=state.answers[i];if(!item)return;stopAudio();c
 function goHome(){stopAudio();section('home-screen');renderLevels()}
 function copyScore(){const good=state.answers.filter(a=>a.isCorrect).length;const percent=Math.round(good/state.answers.length*100);const lines=[`英語リスニングチャレンジ｜${LEVELS[state.level].name}`,`正解 ${good}/${state.answers.length}問（${percent}%）`,'',...state.answers.map((a,i)=>`${i+1}. [${a.isCorrect?'正解':a.choice===null?'スキップ':'不正解'}] No.${String(a.id).padStart(2,'0')} ${a.answer}`)];const text=lines.join('\n');if(navigator.clipboard?.writeText){navigator.clipboard.writeText(text).then(()=>tell('結果をコピーしました')).catch(()=>fallbackCopy(text))}else fallbackCopy(text)}
 function fallbackCopy(text){const el=document.createElement('textarea');el.value=text;el.style.position='fixed';el.style.opacity='0';document.body.appendChild(el);el.select();try{document.execCommand('copy');tell('結果をコピーしました')}catch(e){tell('コピーできませんでした')}el.remove()}
-$('range').addEventListener('change',e=>{state.range=e.target.value;if(state.range!=='all')state.count=10;renderCount()});document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{state.mode=b.dataset.mode;renderModeHint()}));$('speed').addEventListener('change',e=>{state.rate=Number(e.target.value);stopAudio()});$('voice').addEventListener('change',e=>{if(!voiceCatalog[e.target.value])return;state.voiceGender=e.target.value;state.selectedVoice=voiceCatalog[state.voiceGender];stopAudio()});$('voice-preview').addEventListener('click',()=>{stopAudio();const token=state.audioToken;speakText('Hello, everyone! Welcome to English listening practice.',token,state.rate,ok=>{if(!ok)tell('音声が出ません。別の英語音声を選んでください。')})});$('start-btn').addEventListener('click',start);$('play-btn').addEventListener('click',beginPlay);$('show-choices-btn').addEventListener('click',revealChoices);$('skip-btn').addEventListener('click',()=>recordAnswer(null));$('next-btn').addEventListener('click',onNext);$('quit-btn').addEventListener('click',()=>{if(confirm('学習を中断してトップに戻りますか？ 途中の結果は保存されません。'))goHome()});$('repeat-btn').addEventListener('click',start);$('home-btn').addEventListener('click',goHome);$('copy-btn').addEventListener('click',copyScore);document.addEventListener('keydown',e=>{if($('quiz-screen').hidden||e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;const target=e.target;if(['INPUT','SELECT','TEXTAREA'].includes(target.tagName))return;if(e.code==='Space'){e.preventDefault();if(!state.speaking)beginPlay();return}if(e.key==='Enter'&&state.finished){e.preventDefault();onNext();return}const key=e.key.toUpperCase();if(['A','B','C','D'].includes(key)&&!state.finished&&!$('choices-area').hidden){recordAnswer(state.currentOptions[ALL_LETTERS.indexOf(key)])}});
+$('range').addEventListener('change',e=>{state.range=e.target.value;if(state.range!=='all')state.count=10;renderCount()});document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{state.mode=b.dataset.mode;renderModeHint()}));function setSpeechStyle(value){
+ if(value!=='clear'&&value!=='natural')return;
+ state.speechStyle=value;
+ $('speech-style').value=value;$('quiz-speech-style').value=value;
+}
+$('speech-style').addEventListener('change',e=>{stopAudio();setSpeechStyle(e.target.value)});
+$('quiz-speech-style').addEventListener('change',e=>{if(!state.speaking&&!state.finished)setSpeechStyle(e.target.value)});
+$('speed').addEventListener('change',e=>{state.rate=Number(e.target.value);stopAudio()});$('voice').addEventListener('change',e=>{if(!voiceCatalog[e.target.value])return;state.voiceGender=e.target.value;state.selectedVoice=voiceCatalog[state.voiceGender];stopAudio()});$('voice-preview').addEventListener('click',()=>{stopAudio();const token=state.audioToken;speakText('We can walk to the park after lunch, but we need to be home before dinner.',token,state.rate,ok=>{if(!ok)tell('音声が出ません。別の英語音声を選んでください。')})});$('start-btn').addEventListener('click',start);$('play-btn').addEventListener('click',beginPlay);$('show-choices-btn').addEventListener('click',revealChoices);$('skip-btn').addEventListener('click',()=>recordAnswer(null));$('next-btn').addEventListener('click',onNext);$('quit-btn').addEventListener('click',()=>{if(confirm('学習を中断してトップに戻りますか？ 途中の結果は保存されません。'))goHome()});$('repeat-btn').addEventListener('click',start);$('home-btn').addEventListener('click',goHome);$('copy-btn').addEventListener('click',copyScore);document.addEventListener('keydown',e=>{if($('quiz-screen').hidden||e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;const target=e.target;if(['INPUT','SELECT','TEXTAREA'].includes(target.tagName))return;if(e.code==='Space'){e.preventDefault();if(!state.speaking)beginPlay();return}if(e.key==='Enter'&&state.finished){e.preventDefault();onNext();return}const key=e.key.toUpperCase();if(['A','B','C','D'].includes(key)&&!state.finished&&!$('choices-area').hidden){recordAnswer(state.currentOptions[ALL_LETTERS.indexOf(key)])}});
 renderLevels();setLevel(0);renderCount();renderModeHint();refreshVoices();if('speechSynthesis' in window){speechSynthesis.onvoiceschanged=refreshVoices;setTimeout(refreshVoices,350);setTimeout(refreshVoices,1000)}
 </script>
 </body>
